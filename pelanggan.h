@@ -72,10 +72,12 @@ void insertPelanggan(ListPelanggan &L, infotypePelanggan x, bool &berhasil);
    F.S. : jika kode belum ada, x ditambah di AKHIR list dan berhasil = true.
           Jika kode sudah ada, L tidak berubah dan berhasil = false */
 
-void deletePelanggan(ListPelanggan &L, string kode, bool &berhasil);
-/* I.S. : L terdefinisi
+void deletePelanggan(ListPelanggan &L, BSTProduk &T, string kode, bool &berhasil);
+/* I.S. : L dan T terdefinisi
    F.S. : jika kode ditemukan, elemen dan seluruh daftar pembeliannya dihapus,
-          berhasil = true. Jika tidak, L tidak berubah dan berhasil = false */
+          stok tiap produk yang dibeli dikembalikan di T, transaksi produk
+          dikurangi, dan berhasil = true.
+          Jika tidak ditemukan, L dan T tidak berubah dan berhasil = false */
 
 void tampilPelanggan(ListPelanggan L);
 /* I.S. : L terdefinisi

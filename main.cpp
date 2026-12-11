@@ -1,22 +1,21 @@
+
 #include "produk.h"
 #include "pelanggan.h"
+#include "relasi.h"
 
-/* Catatan: menu memakai if-else (bukan switch) supaya tidak ada
-   'break' di dalam perulangan, sesuai aturan tugas besar. */
+using namespace std;
 
-/* ================= DATA AWAL ================= */
+// ================= DATA AWAL =================
 
 void isiDataProduk(BSTProduk &T) {
-    /* I.S. : T sudah dibuat (kosong)
-       F.S. : T berisi 5 produk contoh */
     bool ok;
 
     infotypeProduk d[5] = {
-        {"P003", "RAM 16GB",            "Komponen",  0,  650000, 20},
-        {"P001", "Keyboard Mechanical", "Aksesoris", 0,  450000, 15},
-        {"P005", "Monitor 24 Inch",     "Display",   0, 1500000,  8},
-        {"P002", "Mouse Gaming",        "Aksesoris", 0,  250000, 25},
-        {"P004", "SSD 1TB",             "Komponen",  0, 1200000, 12}
+        {"P003", "RAM 16GB",            "Komponen", 0,  650000, 20},
+        {"P001", "Keyboard Mechanical", "Aksesoris", 0, 450000, 15},
+        {"P005", "Monitor 24 Inch",     "Display", 0, 1500000, 8},
+        {"P002", "Mouse Gaming",        "Aksesoris", 0, 250000, 25},
+        {"P004", "SSD 1TB",             "Komponen", 0, 1200000, 12}
     };
 
     for (int i = 0; i < 5; i++) {
@@ -25,8 +24,6 @@ void isiDataProduk(BSTProduk &T) {
 }
 
 void isiDataPelanggan(ListPelanggan &L) {
-    /* I.S. : L sudah dibuat (kosong)
-       F.S. : L berisi 3 pelanggan contoh */
     bool ok;
 
     infotypePelanggan d[3] = {
@@ -40,11 +37,10 @@ void isiDataPelanggan(ListPelanggan &L) {
     }
 }
 
-/* ================= MENU PRODUK ================= */
+
+// ================= MENU PRODUK =================
 
 void menuTambahProduk(BSTProduk &T) {
-    /* I.S. : T terdefinisi
-       F.S. : produk baru masuk ke T jika datanya valid dan kodenya belum dipakai */
     infotypeProduk x;
     bool ok;
 
@@ -80,8 +76,6 @@ void menuTambahProduk(BSTProduk &T) {
 }
 
 void menuCariProduk(BSTProduk T) {
-    /* I.S. : T terdefinisi
-       F.S. : data produk tercetak jika ketemu, pesan jika tidak */
     string kode;
     adrProduk p;
 
@@ -98,8 +92,6 @@ void menuCariProduk(BSTProduk T) {
 }
 
 void menuHapusProduk(BSTProduk &T) {
-    /* I.S. : T terdefinisi
-       F.S. : produk terhapus jika ada dan belum punya riwayat pembelian */
     string kode;
     adrProduk p;
     bool ok;
@@ -123,8 +115,6 @@ void menuHapusProduk(BSTProduk &T) {
 }
 
 void menuTampilProduk(BSTProduk T) {
-    /* I.S. : T terdefinisi
-       F.S. : seluruh produk tercetak sesuai traversal yang dipilih */
     int pilih;
 
     if (isEmpty(T)) {
@@ -151,8 +141,6 @@ void menuTampilProduk(BSTProduk T) {
 }
 
 void menuProduk(BSTProduk &T) {
-    /* I.S. : T terdefinisi
-       F.S. : menu berjalan sampai pengguna memilih 0 (kembali) */
     int pilih;
 
     do {
@@ -182,13 +170,11 @@ void menuProduk(BSTProduk &T) {
     } while (pilih != 0);
 }
 
-/* ================= MENU PELANGGAN ================= */
 
+// ================= MENU PELANGGAN =================
+
+// Mencatat pembelian pelanggan
 void catatPembelian(adrPelanggan p, BSTProduk &T) {
-    /* I.S. : p tidak NULL, T tidak kosong
-       F.S. : produk yang dipilih dicatat ke daftar pembelian p selama
-              pengguna memilih lanjut. Setiap pembelian berhasil mengurangi
-              stok produk dan menambah jumlah transaksinya */
     infotypePembelian beli;
     adrProduk produk;
     string kodeProduk;
@@ -240,9 +226,6 @@ void catatPembelian(adrPelanggan p, BSTProduk &T) {
 }
 
 void menuTambahPelanggan(ListPelanggan &L, BSTProduk &T) {
-    /* I.S. : L dan T terdefinisi
-       F.S. : pelanggan baru masuk ke L jika kodenya belum dipakai,
-              lalu pengguna boleh langsung mencatat pembeliannya */
     infotypePelanggan x;
     adrPelanggan p;
     bool ok;
@@ -272,8 +255,6 @@ void menuTambahPelanggan(ListPelanggan &L, BSTProduk &T) {
 }
 
 void menuCariPelanggan(ListPelanggan L) {
-    /* I.S. : L terdefinisi
-       F.S. : data pelanggan tercetak jika ketemu, pesan jika tidak */
     string kode;
     adrPelanggan p;
 
@@ -291,27 +272,24 @@ void menuCariPelanggan(ListPelanggan L) {
     }
 }
 
-void menuHapusPelanggan(ListPelanggan &L) {
-    /* I.S. : L terdefinisi
-       F.S. : pelanggan beserta pembeliannya terhapus jika ada */
+// Menghapus pelanggan sekaligus mengembalikan stok
+void menuHapusPelanggan(ListPelanggan &L, BSTProduk &T) {
     string kode;
     bool ok;
 
     cout << "Kode pelanggan : ";
     getline(cin, kode);
 
-    deletePelanggan(L, kode, ok);
+    deletePelanggan(L, T, kode, ok);
 
     if (ok) {
-        cout << "Pelanggan berhasil dihapus.\n";
+        cout << "Pelanggan berhasil dihapus, stok produk dikembalikan.\n";
     } else {
         cout << "Pelanggan tidak ditemukan.\n";
     }
 }
 
 void rekapPelanggan(ListPelanggan L, BSTProduk T) {
-    /* I.S. : L dan T terdefinisi
-       F.S. : setiap pelanggan tercetak beserta produk yang dibeli */
     adrPelanggan p = L.first;
 
     if (p == NULL) {
@@ -334,8 +312,6 @@ void rekapPelanggan(ListPelanggan L, BSTProduk T) {
 }
 
 void menuPelanggan(ListPelanggan &L, BSTProduk &T) {
-    /* I.S. : L dan T terdefinisi
-       F.S. : menu berjalan sampai pengguna memilih 0 (kembali) */
     int pilih;
 
     do {
@@ -355,7 +331,7 @@ void menuPelanggan(ListPelanggan &L, BSTProduk &T) {
         } else if (pilih == 2) {
             menuCariPelanggan(L);
         } else if (pilih == 3) {
-            menuHapusPelanggan(L);
+            menuHapusPelanggan(L, T);
         } else if (pilih == 4) {
             rekapPelanggan(L, T);
         } else if (pilih != 0) {
@@ -365,7 +341,111 @@ void menuPelanggan(ListPelanggan &L, BSTProduk &T) {
     } while (pilih != 0);
 }
 
-/* ================= MAIN ================= */
+
+// ================= MENU PEMBELIAN (PROGRES 2) =================
+
+void menuPembelianLama(ListPelanggan &L, BSTProduk &T) {
+    string kode;
+    adrPelanggan p;
+
+    cout << "Kode pelanggan : ";
+    getline(cin, kode);
+
+    p = searchPelanggan(L, kode);
+
+    if (p == NULL) {
+        cout << "Pelanggan tidak ditemukan.\n";
+    } else if (isEmpty(T)) {
+        cout << "Data produk masih kosong.\n";
+    } else {
+        catatPembelian(p, T);
+    }
+}
+
+void menuCariPembelian(ListPelanggan L, BSTProduk T) {
+    string kodePelanggan, kodeProduk;
+    adrPelanggan p;
+    int ditemukan;
+
+    cout << "Kode pelanggan : ";
+    getline(cin, kodePelanggan);
+
+    p = searchPelanggan(L, kodePelanggan);
+
+    if (p == NULL) {
+        cout << "Pelanggan tidak ditemukan.\n";
+    } else {
+        cout << "Kode produk   : ";
+        getline(cin, kodeProduk);
+
+        tampilPembelianProduk(
+            p->pembelian, T, kodeProduk, ditemukan
+        );
+
+        if (ditemukan == 0) {
+            cout << "Pembelian produk tersebut tidak ditemukan.\n";
+        }
+    }
+}
+
+void menuHapusPembelian(ListPelanggan &L, BSTProduk &T) {
+    string kodePelanggan, kodeProduk;
+    adrPelanggan p;
+    bool ok;
+
+    cout << "Kode pelanggan : ";
+    getline(cin, kodePelanggan);
+
+    p = searchPelanggan(L, kodePelanggan);
+
+    if (p == NULL) {
+        cout << "Pelanggan tidak ditemukan.\n";
+    } else {
+        cout << "\nPembelian milik " << p->info.nama << ":\n";
+        tampilPembelian(p->pembelian, T);
+
+        cout << "\nKode produk yang dihapus : ";
+        getline(cin, kodeProduk);
+
+        deletePembelian(p->pembelian, T, kodeProduk, ok);
+
+        if (ok) {
+            cout << "Pembelian berhasil dihapus, stok dikembalikan.\n";
+        } else {
+            cout << "Pembelian produk tersebut tidak ditemukan.\n";
+        }
+    }
+}
+
+void menuPembelian(ListPelanggan &L, BSTProduk &T) {
+    int pilih;
+
+    do {
+        cout << "\n=== KELOLA PEMBELIAN ===\n";
+        cout << "1. Tambah Pembelian (Pelanggan Lama)\n";
+        cout << "2. Cari Pembelian\n";
+        cout << "3. Hapus Pembelian\n";
+        cout << "0. Kembali\n";
+        cout << "Pilih : ";
+
+        cin >> pilih;
+        cin.ignore(1000, '\n');
+
+        if (pilih == 1) {
+            menuPembelianLama(L, T);
+        } else if (pilih == 2) {
+            menuCariPembelian(L, T);
+        } else if (pilih == 3) {
+            menuHapusPembelian(L, T);
+        } else if (pilih != 0) {
+            cout << "Pilihan tidak valid.\n";
+        }
+
+    } while (pilih != 0);
+}
+
+
+// ================= PROGRAM UTAMA =================
 
 int main() {
     BSTProduk T;
@@ -382,6 +462,7 @@ int main() {
         cout << "\n===== TOKO KOMPUTER COMPZONE =====\n";
         cout << "1. Kelola Produk\n";
         cout << "2. Kelola Pelanggan\n";
+        cout << "3. Kelola Pembelian\n";
         cout << "0. Keluar\n";
         cout << "Pilih menu : ";
 
@@ -392,6 +473,8 @@ int main() {
             menuProduk(T);
         } else if (pilih == 2) {
             menuPelanggan(L, T);
+        } else if (pilih == 3) {
+            menuPembelian(L, T);
         } else if (pilih != 0) {
             cout << "Pilihan tidak valid.\n";
         }

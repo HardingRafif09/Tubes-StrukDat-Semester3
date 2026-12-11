@@ -1,182 +1,204 @@
-#include "produk.h"
+#include "pelanggan.h"
 
-/* ================= PEMBUATAN ================= */
+/* ================= PEMBELIAN (CHILD LIST) ================= */
 
-void createTree(BSTProduk &T) {
-    /* I.S. : T sembarang
-       F.S. : T.root = NULL */
-    T.root = NULL;
+void createListPembelian(ListPembelian &L) {
+    /* I.S. : L sembarang
+       F.S. : L.first = NULL */
+    L.first = NULL;
 }
 
-adrProduk createNode(infotypeProduk x) {
+adrPembelian createElmPembelian(infotypePembelian x) {
     /* I.S. : x terdefinisi
-       F.S. : mengembalikan node baru berisi x */
-    adrProduk p = new nodeProduk;
+       F.S. : mengembalikan elemen baru berisi x */
+    adrPembelian p = new elmPembelian;
 
     p->info = x;
-    p->left = NULL;
-    p->right = NULL;
+    p->next = NULL;
 
     return p;
 }
 
-bool isEmpty(BSTProduk T) {
-    /* I.S. : T terdefinisi
-       F.S. : true jika tree kosong */
-    return T.root == NULL;
+void insertPembelian(ListPembelian &L, infotypePembelian x) {
+    /* I.S. : L terdefinisi
+       F.S. : x ditambah di awal list (insert first) */
+    adrPembelian baru = createElmPembelian(x);
+
+    baru->next = L.first;
+    L.first = baru;
 }
 
-/* ================= INSERT ================= */
+void tampilPembelian(ListPembelian L, BSTProduk T) {
+    /* I.S. : L dan T terdefinisi
+       F.S. : pembelian tercetak beserta subtotal dan total */
+    adrPembelian p = L.first;
+    adrProduk produk;
+    int no = 1;
+    int total = 0;
 
-static void insertNode(adrProduk &root, infotypeProduk x, bool &berhasil) {
-    /* I.S. : root terdefinisi (boleh NULL)
-       F.S. : x masuk ke subtree root jika kodenya belum ada */
-    if (root == NULL) {
-        root = createNode(x);
-        berhasil = true;
-    } else if (x.kode < root->info.kode) {
-        insertNode(root->left, x, berhasil);
-    } else if (x.kode > root->info.kode) {
-        insertNode(root->right, x, berhasil);
+    if (p == NULL) {
+        cout << "Belum ada produk yang dibeli.\n";
     } else {
-        berhasil = false;   // kode kembar
+        while (p != NULL) {
+            produk = searchProduk(T, p->info.kodeProduk);
+
+            cout << no << ". ";
+
+            if (produk != NULL) {
+                cout << produk->info.nama
+                     << " | Jenis: " << produk->info.jenis;
+            } else {
+                cout << "Kode produk: " << p->info.kodeProduk;
+            }
+
+            cout << endl;
+            cout << "   Jumlah: " << p->info.jumlah << endl;
+            cout << "   Harga: Rp "
+                 << formatRupiah(p->info.hargaBeli) << endl;
+            cout << "   Subtotal: Rp "
+                 << formatRupiah(p->info.hargaBeli * p->info.jumlah)
+                 << endl;
+
+            total += p->info.hargaBeli * p->info.jumlah;
+
+            p = p->next;
+            no++;
+        }
+
+        cout << "Total pembelian: Rp " << formatRupiah(total) << endl;
     }
 }
 
-void insertProduk(BSTProduk &T, infotypeProduk x, bool &berhasil) {
-    /* I.S. : T terdefinisi
-       F.S. : x masuk ke BST jika kode belum ada */
-    insertNode(T.root, x, berhasil);
+void deleteAllPembelian(ListPembelian &L) {
+    /* I.S. : L terdefinisi
+       F.S. : semua elemen dihapus, L kosong */
+    adrPembelian p;
+
+    while (L.first != NULL) {
+        p = L.first;
+        L.first = p->next;
+        delete p;
+    }
 }
 
-/* ================= SEARCH ================= */
+/* ================= PELANGGAN (PARENT LIST) ================= */
 
-adrProduk searchProduk(BSTProduk T, string kode) {
-    /* I.S. : T terdefinisi
-       F.S. : mengembalikan alamat node berkode 'kode', atau NULL */
-    adrProduk p = T.root;
+void createList(ListPelanggan &L) {
+    /* I.S. : L sembarang
+       F.S. : L.first = NULL */
+    L.first = NULL;
+}
+
+adrPelanggan createElmPelanggan(infotypePelanggan x) {
+    /* I.S. : x terdefinisi
+       F.S. : mengembalikan elemen baru dengan daftar pembelian kosong */
+    adrPelanggan p = new elmPelanggan;
+
+    p->info = x;
+    p->next = NULL;
+    createListPembelian(p->pembelian);
+
+    return p;
+}
+
+bool isEmptyPelanggan(ListPelanggan L) {
+    /* I.S. : L terdefinisi
+       F.S. : true jika list kosong */
+    return L.first == NULL;
+}
+
+adrPelanggan searchPelanggan(ListPelanggan L, string kode) {
+    /* I.S. : L terdefinisi
+       F.S. : mengembalikan alamat elemen berkode 'kode', atau NULL */
+    adrPelanggan p = L.first;
 
     while (p != NULL && p->info.kode != kode) {
-        if (kode < p->info.kode) {
-            p = p->left;
-        } else {
-            p = p->right;
-        }
+        p = p->next;
     }
 
     return p;
 }
 
-/* ================= DELETE ================= */
+void insertPelanggan(ListPelanggan &L, infotypePelanggan x, bool &berhasil) {
+    /* I.S. : L terdefinisi
+       F.S. : x ditambah di akhir list jika kodenya belum ada */
+    adrPelanggan baru, last;
 
-static adrProduk detachMin(adrProduk &root) {
-    /* I.S. : root tidak NULL
-       F.S. : node paling kiri dilepas dari tree, alamatnya dikembalikan */
-    adrProduk m;
-
-    if (root->left == NULL) {
-        m = root;
-        root = root->right;
+    if (searchPelanggan(L, x.kode) != NULL) {
+        berhasil = false;                 // kode kembar
     } else {
-        m = detachMin(root->left);
-    }
+        baru = createElmPelanggan(x);
 
-    return m;
-}
+        if (L.first == NULL) {            // list kosong
+            L.first = baru;
+        } else {                          // cari elemen terakhir
+            last = L.first;
 
-static void deleteNode(adrProduk &root, string kode, bool &berhasil) {
-    /* I.S. : root terdefinisi (boleh NULL)
-       F.S. : node berkode 'kode' dihapus jika ada */
-    if (root == NULL) {
-        berhasil = false;
-    } else if (kode < root->info.kode) {
-        deleteNode(root->left, kode, berhasil);
-    } else if (kode > root->info.kode) {
-        deleteNode(root->right, kode, berhasil);
-    } else {
-        adrProduk hapus = root;
+            while (last->next != NULL) {
+                last = last->next;
+            }
 
-        if (root->left == NULL) {            // 0 anak, atau 1 anak (kanan)
-            root = root->right;
-        } else if (root->right == NULL) {    // 1 anak (kiri)
-            root = root->left;
-        } else {                             // 2 anak
-            adrProduk pengganti = detachMin(root->right);
-            pengganti->left = root->left;
-            pengganti->right = root->right;
-            root = pengganti;
+            last->next = baru;
         }
 
-        delete hapus;
         berhasil = true;
     }
 }
 
-void deleteProduk(BSTProduk &T, string kode, bool &berhasil) {
-    /* I.S. : T terdefinisi
-       F.S. : node berkode 'kode' dihapus jika ada */
-    deleteNode(T.root, kode, berhasil);
-}
+void deletePelanggan(ListPelanggan &L, BSTProduk &T, string kode, bool &berhasil) {
+    /* I.S. : L dan T terdefinisi
+       F.S. : elemen berkode 'kode' beserta pembeliannya dihapus jika ada,
+              stok dan transaksi produk yang dibeli dikembalikan di T */
+    adrPelanggan p = L.first;
+    adrPelanggan prev = NULL;
+    adrPembelian b;
+    adrProduk produk;
 
-/* ================= TAMPILAN ================= */
+    while (p != NULL && p->info.kode != kode) {
+        prev = p;
+        p = p->next;
+    }
 
-string formatRupiah(int angka) {
-    /* I.S. : angka terdefinisi (tidak negatif)
-       F.S. : mengembalikan angka dengan titik pemisah ribuan */
-    string s = to_string(angka);
-    string hasil = "";
-    int n = s.length();
-
-    for (int i = 0; i < n; i++) {
-        hasil += s[i];
-
-        if ((n - i - 1) % 3 == 0 && i != n - 1) {
-            hasil += ".";
+    if (p == NULL) {
+        berhasil = false;                 // tidak ditemukan
+    } else {
+        if (prev == NULL) {               // hapus elemen pertama
+            L.first = p->next;
+        } else {                          // hapus tengah atau akhir
+            prev->next = p->next;
         }
-    }
 
-    return hasil;
-}
+        b = p->pembelian.first;           // kembalikan stok dan transaksi
 
-void tampilProduk(adrProduk p) {
-    /* I.S. : p tidak NULL
-       F.S. : data produk tercetak satu baris */
-    cout << p->info.kode << " | "
-         << p->info.nama << " | "
-         << p->info.jenis << " | Transaksi "
-         << p->info.transaksi << " | Rp "
-         << formatRupiah(p->info.harga)
-         << " | Stok " << p->info.stok << endl;
-}
+        while (b != NULL) {
+            produk = searchProduk(T, b->info.kodeProduk);
 
-/* ================= TRAVERSAL ================= */
+            if (produk != NULL) {
+                produk->info.stok += b->info.jumlah;
+                produk->info.transaksi--;
+            }
 
-void inOrder(adrProduk root) {
-    /* I.S. : root terdefinisi (boleh NULL)
-       F.S. : produk tercetak urut kiri - akar - kanan */
-    if (root != NULL) {
-        inOrder(root->left);
-        tampilProduk(root);
-        inOrder(root->right);
+            b = b->next;
+        }
+
+        deleteAllPembelian(p->pembelian);
+        delete p;
+
+        berhasil = true;
     }
 }
 
-void preOrder(adrProduk root) {
-    /* I.S. : root terdefinisi (boleh NULL)
-       F.S. : produk tercetak urut akar - kiri - kanan */
-    if (root != NULL) {
-        tampilProduk(root);
-        preOrder(root->left);
-        preOrder(root->right);
-    }
-}
+void tampilPelanggan(ListPelanggan L) {
+    /* I.S. : L terdefinisi
+       F.S. : semua pelanggan tercetak */
+    adrPelanggan p = L.first;
 
-void postOrder(adrProduk root) {
-    /* I.S. : root terdefinisi (boleh NULL)
-       F.S. : produk tercetak urut kiri - kanan - akar */
-    if (root != NULL) {
-        postOrder(root->left);
-        postOrder(root->right);
-        tampilProduk(root);
+    if (p == NULL) {
+        cout << "Data pelanggan masih kosong.\n";
+    } else {
+        while (p != NULL) {
+            cout << p->info.kode << " | " << p->info.nama << endl;
+            p = p->next;
+        }
     }
 }
