@@ -1,16 +1,23 @@
+
 #include "pelanggan.h"
+#include "produk.h"
+#include "service.h"
 
-/* ================= PEMBELIAN (CHILD LIST) ================= */
+using namespace std;
 
+
+// ==================================================
+//              CHILD LIST PEMBELIAN
+// ==================================================
+
+// Membuat list pembelian kosong
 void createListPembelian(ListPembelian &L) {
-    /* I.S. : L sembarang
-       F.S. : L.first = NULL */
     L.first = NULL;
 }
 
+
+// Membuat elemen pembelian baru
 adrPembelian createElmPembelian(infotypePembelian x) {
-    /* I.S. : x terdefinisi
-       F.S. : mengembalikan elemen baru berisi x */
     adrPembelian p = new elmPembelian;
 
     p->info = x;
@@ -19,97 +26,120 @@ adrPembelian createElmPembelian(infotypePembelian x) {
     return p;
 }
 
+
+// Insert First Pembelian
 void insertPembelian(ListPembelian &L, infotypePembelian x) {
-    /* I.S. : L terdefinisi
-       F.S. : x ditambah di awal list (insert first) */
     adrPembelian baru = createElmPembelian(x);
 
     baru->next = L.first;
     L.first = baru;
 }
 
+
+// Menampilkan seluruh pembelian pelanggan
 void tampilPembelian(ListPembelian L, BSTProduk T) {
-    /* I.S. : L dan T terdefinisi
-       F.S. : pembelian tercetak beserta subtotal dan total */
     adrPembelian p = L.first;
     adrProduk produk;
+
     int no = 1;
     int total = 0;
 
     if (p == NULL) {
         cout << "Belum ada produk yang dibeli.\n";
     } else {
+
         while (p != NULL) {
+
+            // Mencari informasi produk pada BST
             produk = searchProduk(T, p->info.kodeProduk);
 
             cout << no << ". ";
 
             if (produk != NULL) {
                 cout << produk->info.nama
-                     << " | Jenis: " << produk->info.jenis;
+                     << " | Jenis: "
+                     << produk->info.jenis;
             } else {
-                cout << "Kode produk: " << p->info.kodeProduk;
+                cout << "Kode produk: "
+                     << p->info.kodeProduk;
             }
 
             cout << endl;
-            cout << "   Jumlah: " << p->info.jumlah << endl;
+
+            cout << "   Jumlah: "
+                 << p->info.jumlah << endl;
+
             cout << "   Harga: Rp "
-                 << formatRupiah(p->info.hargaBeli) << endl;
-            cout << "   Subtotal: Rp "
-                 << formatRupiah(p->info.hargaBeli * p->info.jumlah)
+                 << formatRupiah(p->info.hargaBeli)
                  << endl;
 
+            cout << "   Subtotal: Rp "
+                 << formatRupiah(
+                     p->info.hargaBeli * p->info.jumlah
+                 ) << endl;
+
+            // Menghitung total pembelian
             total += p->info.hargaBeli * p->info.jumlah;
 
             p = p->next;
             no++;
         }
 
-        cout << "Total pembelian: Rp " << formatRupiah(total) << endl;
+        cout << "\nTotal pembelian: Rp "
+             << formatRupiah(total) << endl;
     }
 }
 
+
+// Menghapus seluruh pembelian
 void deleteAllPembelian(ListPembelian &L) {
-    /* I.S. : L terdefinisi
-       F.S. : semua elemen dihapus, L kosong */
     adrPembelian p;
 
     while (L.first != NULL) {
         p = L.first;
         L.first = p->next;
+
         delete p;
     }
 }
 
-/* ================= PELANGGAN (PARENT LIST) ================= */
 
+// ==================================================
+//                 PARENT LIST PELANGGAN
+// ==================================================
+
+
+// Membuat list pelanggan kosong
 void createList(ListPelanggan &L) {
-    /* I.S. : L sembarang
-       F.S. : L.first = NULL */
     L.first = NULL;
 }
 
+
+// Membuat elemen pelanggan baru
 adrPelanggan createElmPelanggan(infotypePelanggan x) {
-    /* I.S. : x terdefinisi
-       F.S. : mengembalikan elemen baru dengan daftar pembelian kosong */
     adrPelanggan p = new elmPelanggan;
 
     p->info = x;
     p->next = NULL;
+
+    // Menginisialisasi Child List Pembelian
     createListPembelian(p->pembelian);
+
+    // Menginisialisasi Child List Service
+    createListService(p->service);
 
     return p;
 }
 
+
+// Memeriksa apakah list pelanggan kosong
 bool isEmptyPelanggan(ListPelanggan L) {
-    /* I.S. : L terdefinisi
-       F.S. : true jika list kosong */
     return L.first == NULL;
 }
 
+
+// Mencari pelanggan berdasarkan kode
 adrPelanggan searchPelanggan(ListPelanggan L, string kode) {
-    /* I.S. : L terdefinisi
-       F.S. : mengembalikan alamat elemen berkode 'kode', atau NULL */
     adrPelanggan p = L.first;
 
     while (p != NULL && p->info.kode != kode) {
@@ -119,25 +149,36 @@ adrPelanggan searchPelanggan(ListPelanggan L, string kode) {
     return p;
 }
 
-void insertPelanggan(ListPelanggan &L, infotypePelanggan x, bool &berhasil) {
-    /* I.S. : L terdefinisi
-       F.S. : x ditambah di akhir list jika kodenya belum ada */
-    adrPelanggan baru, last;
 
+// Insert Last Pelanggan
+void insertPelanggan(
+    ListPelanggan &L,
+    infotypePelanggan x,
+    bool &berhasil
+) {
+    adrPelanggan baru;
+    adrPelanggan last;
+
+    // Memeriksa kode pelanggan duplikat
     if (searchPelanggan(L, x.kode) != NULL) {
-        berhasil = false;                 // kode kembar
+        berhasil = false;
     } else {
+
         baru = createElmPelanggan(x);
 
-        if (L.first == NULL) {            // list kosong
+        // Jika list masih kosong
+        if (L.first == NULL) {
             L.first = baru;
-        } else {                          // cari elemen terakhir
+        } else {
+
+            // Mencari elemen terakhir
             last = L.first;
 
             while (last->next != NULL) {
                 last = last->next;
             }
 
+            // Menambahkan pelanggan di akhir list
             last->next = baru;
         }
 
@@ -145,43 +186,102 @@ void insertPelanggan(ListPelanggan &L, infotypePelanggan x, bool &berhasil) {
     }
 }
 
-void deletePelanggan(ListPelanggan &L, string kode, bool &berhasil) {
-    /* I.S. : L terdefinisi
-       F.S. : elemen berkode 'kode' beserta pembeliannya dihapus jika ada */
+
+// ==================================================
+//                  DELETE PELANGGAN
+// ==================================================
+
+// Menghapus pelanggan beserta seluruh pembelian
+// dan service miliknya.
+// Stok produk yang pernah dibeli dikembalikan.
+
+void deletePelanggan(
+    ListPelanggan &L,
+    BSTProduk &T,
+    string kode,
+    bool &berhasil
+) {
     adrPelanggan p = L.first;
     adrPelanggan prev = NULL;
 
+    adrPembelian b;
+    adrProduk produk;
+
+    // Mencari pelanggan berdasarkan kode
     while (p != NULL && p->info.kode != kode) {
         prev = p;
         p = p->next;
     }
 
+    // Jika pelanggan tidak ditemukan
     if (p == NULL) {
-        berhasil = false;                 // tidak ditemukan
+        berhasil = false;
     } else {
-        if (prev == NULL) {               // hapus elemen pertama
+
+        // Menghapus pelanggan pertama
+        if (prev == NULL) {
             L.first = p->next;
-        } else {                          // hapus tengah atau akhir
+        }
+
+        // Menghapus pelanggan tengah atau akhir
+        else {
             prev->next = p->next;
         }
 
+        // Mengakses seluruh pembelian pelanggan
+        b = p->pembelian.first;
+
+        while (b != NULL) {
+
+            // Mencari produk pada BST
+            produk = searchProduk(T, b->info.kodeProduk);
+
+            if (produk != NULL) {
+
+                // Mengembalikan stok produk
+                produk->info.stok += b->info.jumlah;
+
+                // Mengurangi jumlah transaksi produk
+                if (produk->info.transaksi > 0) {
+                    produk->info.transaksi--;
+                }
+            }
+
+            b = b->next;
+        }
+
+        // Menghapus seluruh Child List Pembelian
         deleteAllPembelian(p->pembelian);
+
+        // Menghapus seluruh Child List Service
+        deleteAllService(p->service);
+
+        // Menghapus elemen pelanggan
         delete p;
 
         berhasil = true;
     }
 }
 
+
+// ==================================================
+//                TAMPIL PELANGGAN
+// ==================================================
+
 void tampilPelanggan(ListPelanggan L) {
-    /* I.S. : L terdefinisi
-       F.S. : semua pelanggan tercetak */
     adrPelanggan p = L.first;
 
     if (p == NULL) {
         cout << "Data pelanggan masih kosong.\n";
     } else {
+
         while (p != NULL) {
-            cout << p->info.kode << " | " << p->info.nama << endl;
+
+            cout << p->info.kode
+                 << " | "
+                 << p->info.nama
+                 << endl;
+
             p = p->next;
         }
     }

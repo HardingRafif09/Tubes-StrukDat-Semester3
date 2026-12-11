@@ -1,18 +1,12 @@
 
 #include "relasi.h"
 
-// ================= SEARCH PEMBELIAN =================
+/* ================= SEARCH PEMBELIAN ================= */
 
 adrPembelian searchPembelian(
     ListPembelian L,
     string kodeProduk
 ) {
-    /*
-       I.S. : L terdefinisi
-       F.S. : Mengembalikan alamat pembelian pertama
-              berkode produk kodeProduk, atau NULL.
-    */
-
     adrPembelian p = L.first;
 
     while (p != NULL && p->info.kodeProduk != kodeProduk) {
@@ -22,8 +16,7 @@ adrPembelian searchPembelian(
     return p;
 }
 
-
-// ================= TAMPIL PEMBELIAN PRODUK =================
+/* ================= TAMPIL PEMBELIAN PRODUK ================= */
 
 void tampilPembelianProduk(
     ListPembelian L,
@@ -31,21 +24,13 @@ void tampilPembelianProduk(
     string kodeProduk,
     int &ditemukan
 ) {
-    /*
-       I.S. : L dan T terdefinisi
-       F.S. : Semua pembelian berkode produk kodeProduk
-              ditampilkan dan jumlahnya dihitung.
-    */
-
     adrPembelian p = L.first;
     adrProduk produk = searchProduk(T, kodeProduk);
 
     ditemukan = 0;
 
     while (p != NULL) {
-
         if (p->info.kodeProduk == kodeProduk) {
-
             ditemukan++;
 
             cout << ditemukan << ". ";
@@ -77,8 +62,7 @@ void tampilPembelianProduk(
     }
 }
 
-
-// ================= DELETE PEMBELIAN =================
+/* ================= DELETE PEMBELIAN ================= */
 
 void deletePembelian(
     ListPembelian &L,
@@ -86,52 +70,41 @@ void deletePembelian(
     string kodeProduk,
     bool &berhasil
 ) {
-    /*
-       I.S. : L dan T terdefinisi
-       F.S. : Pembelian pertama berkode produk kodeProduk
-              dihapus jika ditemukan.
-              Stok dikembalikan dan transaksi dikurangi 1.
-    */
-
     adrPembelian p = L.first;
     adrPembelian prev = NULL;
     adrProduk produk;
 
-    // Mencari pembelian berdasarkan kode produk
+    // Mencari pembelian
     while (p != NULL && p->info.kodeProduk != kodeProduk) {
         prev = p;
         p = p->next;
     }
 
-    // Jika pembelian tidak ditemukan
     if (p == NULL) {
         berhasil = false;
-    } 
-    
-    else {
+        return;
+    }
 
-        // Menghapus elemen pertama
-        if (prev == NULL) {
-            L.first = p->next;
-        } 
-        
+    // Menghapus elemen pertama
+    if (prev == NULL) {
+        L.first = p->next;
+    } else {
         // Menghapus elemen tengah atau akhir
-        else {
-            prev->next = p->next;
-        }
+        prev->next = p->next;
+    }
 
-        // Mencari produk di dalam BST
-        produk = searchProduk(T, kodeProduk);
+    // Mengembalikan stok produk
+    produk = searchProduk(T, kodeProduk);
 
-        // Mengembalikan stok dan mengurangi transaksi
-        if (produk != NULL) {
-            produk->info.stok += p->info.jumlah;
+    if (produk != NULL) {
+        produk->info.stok += p->info.jumlah;
+
+        if (produk->info.transaksi > 0) {
             produk->info.transaksi--;
         }
-
-        // Menghapus elemen pembelian dari memori
-        delete p;
-
-        berhasil = true;
     }
+
+    delete p;
+
+    berhasil = true;
 }
