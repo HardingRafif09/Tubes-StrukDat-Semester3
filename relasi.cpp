@@ -1,12 +1,6 @@
-
 #include "relasi.h"
 
-/* ================= SEARCH PEMBELIAN ================= */
-
-adrPembelian searchPembelian(
-    ListPembelian L,
-    string kodeProduk
-) {
+adrPembelian searchPembelian(ListPembelian L, string kodeProduk) {
     adrPembelian p = L.first;
 
     while (p != NULL && p->info.kodeProduk != kodeProduk) {
@@ -16,14 +10,7 @@ adrPembelian searchPembelian(
     return p;
 }
 
-/* ================= TAMPIL PEMBELIAN PRODUK ================= */
-
-void tampilPembelianProduk(
-    ListPembelian L,
-    BSTProduk T,
-    string kodeProduk,
-    int &ditemukan
-) {
+void tampilPembelianProduk(ListPembelian L, BSTProduk T, string kodeProduk, int &ditemukan) {
     adrPembelian p = L.first;
     adrProduk produk = searchProduk(T, kodeProduk);
 
@@ -37,44 +24,27 @@ void tampilPembelianProduk(
 
             if (produk != NULL) {
                 cout << produk->info.nama
-                     << " | Jenis: "
-                     << produk->info.jenis;
+                     << " | Jenis: " << produk->info.jenis;
             } else {
                 cout << "Kode produk: " << kodeProduk;
             }
 
             cout << endl;
-
-            cout << "   Jumlah: "
-                 << p->info.jumlah << endl;
-
-            cout << "   Harga: Rp "
-                 << formatRupiah(p->info.hargaBeli)
-                 << endl;
-
+            cout << "   Jumlah: " << p->info.jumlah << endl;
+            cout << "   Harga: Rp " << formatRupiah(p->info.hargaBeli) << endl;
             cout << "   Subtotal: Rp "
-                 << formatRupiah(
-                     p->info.hargaBeli * p->info.jumlah
-                 ) << endl;
+                 << formatRupiah(p->info.hargaBeli * p->info.jumlah) << endl;
         }
 
         p = p->next;
     }
 }
 
-/* ================= DELETE PEMBELIAN ================= */
-
-void deletePembelian(
-    ListPembelian &L,
-    BSTProduk &T,
-    string kodeProduk,
-    bool &berhasil
-) {
+void deletePembelian(ListPembelian &L, BSTProduk &T, string kodeProduk, bool &berhasil) {
     adrPembelian p = L.first;
     adrPembelian prev = NULL;
     adrProduk produk;
 
-    // Mencari pembelian
     while (p != NULL && p->info.kodeProduk != kodeProduk) {
         prev = p;
         p = p->next;
@@ -82,19 +52,59 @@ void deletePembelian(
 
     if (p == NULL) {
         berhasil = false;
+    } else {
+        if (prev == NULL) {
+            L.first = p->next;
+        } else {
+            prev->next = p->next;
+        }
+
+        produk = searchProduk(T, kodeProduk);
+
+        if (produk != NULL) {
+            produk->info.stok += p->info.jumlah;
+            produk->info.transaksi--;
+        }
+
+        delete p;
+        berhasil = true;
+    }
+}
+
+void deletePembelianPosisi(
+    ListPembelian &L,
+    BSTProduk &T,
+    int posisi,
+    bool &berhasil
+) {
+    adrPembelian p = L.first;
+    adrPembelian prev = NULL;
+    adrProduk produk;
+    int nomor = 1;
+
+    if (posisi <= 0) {
+        berhasil = false;
         return;
     }
 
-    // Menghapus elemen pertama
+    while (p != NULL && nomor < posisi) {
+        prev = p;
+        p = p->next;
+        nomor++;
+    }
+
+    if (p == NULL) {
+        berhasil = false;
+        return;
+    }
+
     if (prev == NULL) {
         L.first = p->next;
     } else {
-        // Menghapus elemen tengah atau akhir
         prev->next = p->next;
     }
 
-    // Mengembalikan stok produk
-    produk = searchProduk(T, kodeProduk);
+    produk = searchProduk(T, p->info.kodeProduk);
 
     if (produk != NULL) {
         produk->info.stok += p->info.jumlah;
@@ -105,6 +115,5 @@ void deletePembelian(
     }
 
     delete p;
-
     berhasil = true;
 }

@@ -1,4 +1,5 @@
 #include "produk.h"
+#include <iomanip>
 
 void createTree(BSTProduk &T) {
     T.root = NULL;
@@ -16,7 +17,6 @@ bool isEmpty(BSTProduk T) {
     return T.root == NULL;
 }
 
-
 static void insertNode(adrProduk &root, infotypeProduk x, bool &berhasil) {
     if (root == NULL) {
         root = createNode(x);
@@ -26,15 +26,13 @@ static void insertNode(adrProduk &root, infotypeProduk x, bool &berhasil) {
     } else if (x.kode > root->info.kode) {
         insertNode(root->right, x, berhasil);
     } else {
-        berhasil = false;   
+        berhasil = false;
     }
 }
 
 void insertProduk(BSTProduk &T, infotypeProduk x, bool &berhasil) {
     insertNode(T.root, x, berhasil);
 }
-
-
 
 adrProduk searchProduk(BSTProduk T, string kode) {
     adrProduk p = T.root;
@@ -49,8 +47,6 @@ adrProduk searchProduk(BSTProduk T, string kode) {
 
     return p;
 }
-
-
 
 static adrProduk detachMin(adrProduk &root) {
     adrProduk m;
@@ -75,11 +71,11 @@ static void deleteNode(adrProduk &root, string kode, bool &berhasil) {
     } else {
         adrProduk hapus = root;
 
-        if (root->left == NULL) {           
+        if (root->left == NULL) {
             root = root->right;
-        } else if (root->right == NULL) {    
+        } else if (root->right == NULL) {
             root = root->left;
-        } else {                             
+        } else {
             adrProduk pengganti = detachMin(root->right);
             pengganti->left = root->left;
             pengganti->right = root->right;
@@ -111,16 +107,18 @@ string formatRupiah(int angka) {
     return hasil;
 }
 
+// MENAMPILKAN PRODUK DENGAN FORMAT TABEL
 void tampilProduk(adrProduk p) {
-    cout << p->info.kode << " | "
-        << p->info.nama << " | "
-         << p->info.jenis << " | Transaksi "
-         << p->info.transaksi << " | Rp "
-         << formatRupiah(p->info.harga)
-         << " | Stok " << p->info.stok << endl;
+    cout << left
+         << setw(7) << p->info.kode
+         << setw(24) << p->info.nama
+         << setw(14) << p->info.jenis
+         << right
+         << setw(6) << p->info.transaksi
+         << setw(17) << ("Rp " + formatRupiah(p->info.harga))
+         << setw(7) << p->info.stok
+         << endl;
 }
-
-
 
 void inOrder(adrProduk root) {
     if (root != NULL) {
@@ -131,7 +129,6 @@ void inOrder(adrProduk root) {
 }
 
 void preOrder(adrProduk root) {
-
     if (root != NULL) {
         tampilProduk(root);
         preOrder(root->left);

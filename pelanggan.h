@@ -1,3 +1,4 @@
+
 #ifndef PELANGGAN_H
 #define PELANGGAN_H
 
@@ -7,8 +8,6 @@
 #include "service.h"
 
 using namespace std;
-
-/* ================= PEMBELIAN (CHILD LIST) ================= */
 
 struct infotypePembelian {
     string kodeProduk;
@@ -27,11 +26,10 @@ struct ListPembelian {
     adrPembelian first;
 };
 
-/* ================= PELANGGAN (PARENT LIST) ================= */
-
 struct infotypePelanggan {
     string kode;
     string nama;
+    bool aktif; 
 };
 
 typedef struct elmPelanggan *adrPelanggan;
@@ -47,7 +45,6 @@ struct ListPelanggan {
     adrPelanggan first;
 };
 
-/* ---------- Operasi Pembelian ---------- */
 void createListPembelian(ListPembelian &L);
 adrPembelian createElmPembelian(infotypePembelian x);
 void insertPembelian(ListPembelian &L, infotypePembelian x);
@@ -56,13 +53,18 @@ void tampilPembelianProduk(ListPembelian L, BSTProduk T, string kodeProduk, int 
 void deletePembelian(ListPembelian &L, BSTProduk &T, string kodeProduk, bool &berhasil);
 void deleteAllPembelian(ListPembelian &L);
 
-/* ---------- Operasi Pelanggan ---------- */
 void createList(ListPelanggan &L);
 adrPelanggan createElmPelanggan(infotypePelanggan x);
 bool isEmptyPelanggan(ListPelanggan L);
+
 adrPelanggan searchPelanggan(ListPelanggan L, string kode);
+
+adrPelanggan searchPelangganSemua(ListPelanggan L, string kode);
+
 void insertPelanggan(ListPelanggan &L, infotypePelanggan x, bool &berhasil);
+
 void deletePelanggan(ListPelanggan &L, BSTProduk &T, string kode, bool &berhasil);
+
 void tampilPelanggan(ListPelanggan L);
 
 #endif
