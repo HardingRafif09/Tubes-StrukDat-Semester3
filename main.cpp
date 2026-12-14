@@ -22,15 +22,15 @@ void tampilHeaderProduk() {
 
     cout << left
          << setw(7) << "KODE"
-         << setw(24) << "NAMA PRODUK"
-         << setw(14) << "JENIS"
+         << setw(26) << "NAMA PRODUK"
+         << setw(15) << "JENIS"
          << right
          << setw(12) << "TRANSAKSI"
          << setw(17) << "HARGA"
          << setw(7) << "STOK"
          << endl;
 
-    cout << string(81, '-') << endl;
+    cout << string(84, '-') << endl;
 }
 
 void isiDataProduk(BSTProduk &T) {
@@ -120,31 +120,73 @@ void menuTambahProduk(BSTProduk &T) {
 
     cout << "\n=== TAMBAH PRODUK ===\n";
 
-    cout << "Kode produk  : ";
-    getline(cin, x.kode);
+    do {
+        cout << "Kode produk  : ";
+        getline(cin, x.kode);
+
+        if (x.kode.empty() || x.kode == "0") {
+            cout << "Kode produk tidak boleh kosong atau 0!\n";
+        }
+
+    } while (x.kode.empty() || x.kode == "0");
 
     x.kode = normalisasiKode(x.kode);
 
-    cout << "Nama produk  : ";
-    getline(cin, x.nama);
+    do {
+        cout << "Nama produk  : ";
+        getline(cin, x.nama);
 
-    cout << "Jenis produk : ";
-    getline(cin, x.jenis);
+        if (x.nama.empty() || x.nama == "0") {
+            cout << "Nama produk tidak boleh kosong atau 0!\n";
+        }
+
+    } while (x.nama.empty() || x.nama == "0");
+
+    do {
+        cout << "Jenis produk : ";
+        getline(cin, x.jenis);
+
+        if (x.jenis.empty() || x.jenis == "0") {
+            cout << "Jenis produk tidak boleh kosong atau 0!\n";
+        }
+
+    } while (x.jenis.empty() || x.jenis == "0");
 
     x.transaksi = 0;
 
-    cout << "Harga        : ";
-    cin >> x.harga;
+    while (true) {
+        cout << "Harga        : ";
 
-    cout << "Stok         : ";
-    cin >> x.stok;
-    cin.ignore(1000, '\n');
+        if (cin >> x.harga) {
+            if (x.harga >= 0) {
+                break;
+            }
 
-    if (x.harga < 0 || x.stok < 0) {
-        cout << "Harga atau stok tidak valid.\n";
-        return;
+            cout << "Harga tidak boleh negatif!\n";
+        } else {
+            cout << "Harga harus berupa angka!\n";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
     }
 
+    while (true) {
+        cout << "Stok         : ";
+
+        if (cin >> x.stok) {
+            if (x.stok >= 0) {
+                break;
+            }
+
+            cout << "Stok tidak boleh negatif!\n";
+        } else {
+            cout << "Stok harus berupa angka!\n";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+    }
+
+    cin.ignore(1000, '\n');
     insertProduk(T, x, ok);
 
     if (ok) {
@@ -166,9 +208,17 @@ void menuCariProduk(BSTProduk T) {
     p = searchProduk(T, kode);
 
     if (p != NULL) {
-        tampilProduk(p);
+        cout << "\n=== HASIL PENCARIAN PRODUK ===\n\n";
+
+        cout << p->info.kode << " | "
+             << p->info.nama << " | "
+             << p->info.jenis << " | "
+             << "Transaksi " << p->info.transaksi << " | "
+             << "Rp " << formatRupiah(p->info.harga) << " | "
+             << "Stok " << p->info.stok << endl;
+
     } else {
-        cout << "Produk tidak ditemukan.\n";
+        cout << "\nProduk tidak ditemukan.\n";
     }
 }
 
@@ -225,7 +275,7 @@ void menuTampilProduk(BSTProduk T) {
             postOrder(T.root);
         }
 
-        cout << string(81, '-') << endl;
+        cout << string(85, '-') << endl;
 
     } else {
         cout << "Pilihan tidak valid.\n";
@@ -278,7 +328,7 @@ void catatPembelian(adrPelanggan p, BSTProduk &T) {
     do {
         tampilHeaderProduk();
         inOrder(T.root);
-        cout << string(81, '-') << endl;
+        cout << string(85, '-') << endl;
 
         cout << "\nKode produk yang dibeli : ";
         getline(cin, kodeProduk);
@@ -341,12 +391,27 @@ void menuTambahPelanggan(ListPelanggan &L, BSTProduk &T) {
     infotypePelanggan x;
     adrPelanggan p;
     bool ok;
+    bool valid;
 
     cout << "\n=== TAMBAH PELANGGAN ===\n";
 
-    cout << "Kode pelanggan : ";
-    getline(cin, x.kode);
-    x.kode = normalisasiKode(x.kode);
+    do {
+        cout << "Kode pelanggan: ";
+        getline(cin, x.kode);
+
+        x.kode = normalisasiKode(x.kode);
+
+        valid = (x.kode.length() == 4 &&
+                 x.kode[0] == 'C' &&
+                 isdigit((unsigned char)x.kode[1]) &&
+                 isdigit((unsigned char)x.kode[2]) &&
+                 isdigit((unsigned char)x.kode[3]));
+
+        if (!valid) {
+            cout << "Format kode pelanggan salah! Contoh kode pelanggan: C001\n";
+        }
+
+    } while (!valid);
 
     p = searchPelangganSemua(L, x.kode);
 
@@ -364,8 +429,40 @@ void menuTambahPelanggan(ListPelanggan &L, BSTProduk &T) {
         catatPembelian(p, T);
 
     } else {
-        cout << "Nama pelanggan : ";
-        getline(cin, x.nama);
+
+        do {
+            cout << "Nama pelanggan: ";
+            getline(cin, x.nama);
+
+            size_t awal = x.nama.find_first_not_of(" \t");
+
+            if (awal == string::npos) {
+                x.nama = "";
+            } else {
+                size_t akhir = x.nama.find_last_not_of(" \t");
+                x.nama = x.nama.substr(awal, akhir - awal + 1);
+            }
+
+            valid = !x.nama.empty();
+            bool adaHuruf = false;
+
+            for (int i = 0; i < (int)x.nama.length(); i++) {
+                unsigned char c = (unsigned char)x.nama[i];
+
+                if (isalpha(c)) {
+                    adaHuruf = true;
+                } else if (c != ' ' && c != '-' &&
+                           c != '\'' && c != '.') {
+                    valid = false;
+                }
+            }
+
+            if (!valid || !adaHuruf) {
+                cout << "Format nama pelanggan salah! Contoh nama pelanggan: Adit\n";
+                valid = false;
+            }
+
+        } while (!valid);
 
         insertPelanggan(L, x, ok);
 
@@ -430,25 +527,19 @@ void menuHapusPelanggan(ListPelanggan &L, BSTProduk &T) {
 
 void rekapPelanggan(ListPelanggan L, BSTProduk T) {
     adrPelanggan p = L.first;
-    bool adaPembelian = false;
+    bool adaPelanggan = false;
 
     cout << "\n========== REKAP PELANGGAN ==========\n";
 
     while (p != NULL) {
+        if (p->info.aktif) {
+            adaPelanggan = true;
 
-        if (p->info.aktif && p->pembelian.first != NULL) {
-
-            adaPembelian = true;
-
-            cout << "\nKode pelanggan : "
+            cout << "Kode pelanggan : "
                  << p->info.kode << endl;
 
             cout << "Nama pelanggan : "
                  << p->info.nama << endl;
-
-            cout << "\nProduk yang dibeli:\n";
-
-            tampilPembelian(p->pembelian, T);
 
             cout << "------------------------------------\n";
         }
@@ -456,8 +547,8 @@ void rekapPelanggan(ListPelanggan L, BSTProduk T) {
         p = p->next;
     }
 
-    if (!adaPembelian) {
-        cout << "Belum ada pelanggan yang melakukan pembelian.\n";
+    if (!adaPelanggan) {
+        cout << "Belum ada data pelanggan aktif.\n";
     }
 }
 
@@ -492,41 +583,77 @@ void menuPelanggan(ListPelanggan &L, BSTProduk &T) {
 }
 
 void menuCariPembelian(ListPelanggan L, BSTProduk T) {
-    string kodePelanggan, kodeProduk;
-
+    string kodePelanggan;
     adrPelanggan p;
-    int ditemukan = 0;
 
     cout << "Kode pelanggan : ";
     getline(cin, kodePelanggan);
+
     kodePelanggan = normalisasiKode(kodePelanggan);
 
     p = searchPelangganSemua(L, kodePelanggan);
 
     if (p == NULL) {
         cout << "Pelanggan tidak ditemukan.\n";
+        return;
+    }
+
+    cout << "\n========== HASIL PENCARIAN PEMBELIAN ==========\n\n";
+
+    cout << "Kode Pelanggan : "
+         << p->info.kode << endl;
+
+    cout << "Nama Pelanggan : "
+         << p->info.nama << endl;
+
+    if (p->info.aktif) {
+        cout << "Status         : Aktif\n";
     } else {
-        if (p->info.aktif) {
-            cout << "Status pelanggan: Aktif\n";
-        } else {
-            cout << "Status pelanggan: Diarsipkan\n";
+        cout << "Status         : Diarsipkan\n";
+    }
+
+    if (p->pembelian.first == NULL) {
+        cout << "\nPelanggan belum memiliki pembelian.\n";
+        return;
+    }
+
+    cout << "\nDaftar Pembelian:\n";
+    tampilPembelian(p->pembelian, T);
+}
+
+void menuRekapPembelian(ListPelanggan L, BSTProduk T) {
+    adrPelanggan p = L.first;
+    bool ada = false;
+
+    cout << "\n========== REKAP PEMBELIAN COMPZONE ==========\n";
+
+    while (p != NULL) {
+        if (p->pembelian.first != NULL) {
+            ada = true;
+
+            cout << "\nKode Pelanggan : "
+                 << p->info.kode << endl;
+
+            cout << "Nama Pelanggan : "
+                 << p->info.nama << endl;
+
+            if (p->info.aktif) {
+                cout << "Status         : Aktif\n";
+            } else {
+                cout << "Status         : Diarsipkan\n";
+            }
+
+            cout << "\nDaftar Pembelian:\n";
+            tampilPembelian(p->pembelian, T);
+
+            cout << "----------------------------------------------\n";
         }
 
-        cout << "Kode produk : ";
-        getline(cin, kodeProduk);
+        p = p->next;
+    }
 
-        kodeProduk = normalisasiKode(kodeProduk);
-
-        tampilPembelianProduk(
-            p->pembelian,
-            T,
-            kodeProduk,
-            ditemukan
-        );
-
-        if (ditemukan == 0) {
-            cout << "Pembelian tidak ditemukan.\n";
-        }
+    if (!ada) {
+        cout << "\nBelum ada data pembelian.\n";
     }
 }
 
@@ -584,7 +711,8 @@ void menuPembelian(ListPelanggan &L, BSTProduk &T) {
     do {
         cout << "\n=== KELOLA PEMBELIAN ===\n";
         cout << "1. Cari Pembelian\n";
-        cout << "2. Hapus Pembelian\n";
+        cout << "2. Rekap Pembelian\n";
+        cout << "3. Hapus Pembelian\n";
         cout << "0. Kembali\n";
         cout << "Pilih : ";
 
@@ -594,6 +722,8 @@ void menuPembelian(ListPelanggan &L, BSTProduk &T) {
         if (pilih == 1) {
             menuCariPembelian(L, T);
         } else if (pilih == 2) {
+            menuRekapPembelian(L, T);
+        } else if (pilih == 3) {
             menuHapusPembelian(L, T);
         } else if (pilih != 0) {
             cout << "Pilihan tidak valid.\n";

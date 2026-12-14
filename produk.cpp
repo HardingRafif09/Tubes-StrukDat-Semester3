@@ -107,14 +107,13 @@ string formatRupiah(int angka) {
     return hasil;
 }
 
-// MENAMPILKAN PRODUK DENGAN FORMAT TABEL
 void tampilProduk(adrProduk p) {
     cout << left
          << setw(7) << p->info.kode
-         << setw(24) << p->info.nama
-         << setw(14) << p->info.jenis
+         << setw(26) << p->info.nama
+         << setw(15) << p->info.jenis
          << right
-         << setw(6) << p->info.transaksi
+         << setw(12) << p->info.transaksi
          << setw(17) << ("Rp " + formatRupiah(p->info.harga))
          << setw(7) << p->info.stok
          << endl;
