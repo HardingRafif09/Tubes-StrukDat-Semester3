@@ -63,7 +63,10 @@ void deletePembelian(ListPembelian &L, BSTProduk &T, string kodeProduk, bool &be
 
         if (produk != NULL) {
             produk->info.stok += p->info.jumlah;
-            produk->info.transaksi--;
+
+            if (produk->info.transaksi > 0) {
+                produk->info.transaksi--;
+            }
         }
 
         delete p;

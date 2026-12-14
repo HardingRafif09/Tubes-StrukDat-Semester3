@@ -2,6 +2,7 @@
 #include <string>
 #include <cctype>
 #include <iomanip>
+#include <sstream>
 #include "produk.h"
 #include "pelanggan.h"
 #include "relasi.h"
@@ -15,6 +16,31 @@ string normalisasiKode(string kode) {
     }
 
     return kode;
+}
+
+int inputAngka(const string &pesan) {
+    string baris;
+    int angka;
+
+    while (true) {
+        cout << pesan;
+
+        if (!getline(cin, baris)) {
+            return 0;
+        }
+
+        stringstream ss(baris);
+
+        if (ss >> angka) {
+            ss >> ws;
+
+            if (ss.eof()) {
+                return angka;
+            }
+        }
+
+        cout << "Input harus berupa angka!\n";
+    }
 }
 
 void tampilHeaderProduk() {
@@ -237,38 +263,24 @@ void menuTambahProduk(BSTProduk &T) {
     x.transaksi = 0;
 
     while (true) {
-        cout << "Harga        : ";
+        x.harga = inputAngka("Harga        : ");
 
-        if (cin >> x.harga) {
-            if (x.harga >= 0) {
-                break;
-            }
-
-            cout << "Harga tidak boleh negatif!\n";
-        } else {
-            cout << "Harga harus berupa angka!\n";
-            cin.clear();
-            cin.ignore(1000, '\n');
+        if (x.harga >= 0) {
+            break;
         }
+
+        cout << "Harga tidak boleh negatif!\n";
     }
 
     while (true) {
-        cout << "Stok         : ";
+        x.stok = inputAngka("Stok         : ");
 
-        if (cin >> x.stok) {
-            if (x.stok >= 0) {
-                break;
-            }
-
-            cout << "Stok tidak boleh negatif!\n";
-        } else {
-            cout << "Stok harus berupa angka!\n";
-            cin.clear();
-            cin.ignore(1000, '\n');
+        if (x.stok >= 0) {
+            break;
         }
-    }
 
-    cin.ignore(1000, '\n');
+        cout << "Stok tidak boleh negatif!\n";
+    }
 
     insertProduk(T, x, ok);
 
@@ -341,10 +353,8 @@ void menuTampilProduk(BSTProduk T) {
     cout << "1. InOrder\n";
     cout << "2. PreOrder\n";
     cout << "3. PostOrder\n";
-    cout << "Pilih : ";
 
-    cin >> pilih;
-    cin.ignore(1000, '\n');
+    pilih = inputAngka("Pilih : ");
 
     if (pilih == 1 || pilih == 2 || pilih == 3) {
 
@@ -375,10 +385,8 @@ void menuProduk(BSTProduk &T) {
         cout << "3. Hapus Produk\n";
         cout << "4. Tampilkan Produk\n";
         cout << "0. Kembali\n";
-        cout << "Pilih : ";
 
-        cin >> pilih;
-        cin.ignore(1000, '\n');
+        pilih = inputAngka("Pilih : ");
 
         if (pilih == 1) {
             menuTambahProduk(T);
@@ -436,9 +444,7 @@ void catatPembelian(adrPelanggan p, BSTProduk &T) {
             cout << "Stok         : "
                  << produk->info.stok << endl;
 
-            cout << "Jumlah beli  : ";
-            cin >> jumlah;
-            cin.ignore(1000, '\n');
+            jumlah = inputAngka("Jumlah beli  : ");
 
             if (jumlah <= 0) {
                 cout << "Jumlah pembelian tidak valid.\n";
@@ -644,10 +650,8 @@ void menuPelanggan(ListPelanggan &L, BSTProduk &T) {
         cout << "3. Hapus Pelanggan\n";
         cout << "4. Rekap Pelanggan\n";
         cout << "0. Kembali\n";
-        cout << "Pilih : ";
 
-        cin >> pilih;
-        cin.ignore(1000, '\n');
+        pilih = inputAngka("Pilih : ");
 
         if (pilih == 1) {
             menuTambahPelanggan(L, T);
@@ -768,9 +772,9 @@ void menuHapusPembelian(ListPelanggan &L, BSTProduk &T) {
 
     tampilPembelian(p->pembelian, T);
 
-    cout << "\nNomor pembelian yang ingin dihapus: ";
-    cin >> nomor;
-    cin.ignore(1000, '\n');
+    nomor = inputAngka(
+        "\nNomor pembelian yang ingin dihapus: "
+    );
 
     deletePembelianPosisi(
         p->pembelian,
@@ -796,10 +800,8 @@ void menuPembelian(ListPelanggan &L, BSTProduk &T) {
         cout << "2. Rekap Pembelian\n";
         cout << "3. Hapus Pembelian\n";
         cout << "0. Kembali\n";
-        cout << "Pilih : ";
 
-        cin >> pilih;
-        cin.ignore(1000, '\n');
+        pilih = inputAngka("Pilih : ");
 
         if (pilih == 1) {
             menuCariPembelian(L, T);
@@ -829,10 +831,8 @@ void menuTambahService(ListPelanggan &L) {
     cout << "\n=== TAMBAH DATA SERVICE ===\n";
     cout << "1. Pelanggan Baru\n";
     cout << "2. Pelanggan Lama\n";
-    cout << "Pilih : ";
 
-    cin >> jenisPelanggan;
-    cin.ignore(1000, '\n');
+    jenisPelanggan = inputAngka("Pilih : ");
 
     if (jenisPelanggan == 1) {
 
@@ -886,9 +886,7 @@ void menuTambahService(ListPelanggan &L) {
     cout << "Keluhan      : ";
     getline(cin, x.keluhan);
 
-    cout << "Biaya        : ";
-    cin >> x.biaya;
-    cin.ignore(1000, '\n');
+    x.biaya = inputAngka("Biaya        : ");
 
     if (x.biaya < 0) {
         cout << "Biaya tidak valid.\n";
@@ -999,10 +997,8 @@ void menuUpdateStatusService(ListPelanggan &L) {
     cout << "1. Diterima\n";
     cout << "2. Diproses\n";
     cout << "3. Selesai\n";
-    cout << "Pilih : ";
 
-    cin >> pilihStatus;
-    cin.ignore(1000, '\n');
+    pilihStatus = inputAngka("Pilih : ");
 
     if (pilihStatus == 1) {
         statusBaru = "Diterima";
@@ -1082,10 +1078,8 @@ void menuService(ListPelanggan &L) {
         cout << "4. Update Status Service\n";
         cout << "5. Hapus Service\n";
         cout << "0. Kembali\n";
-        cout << "Pilih : ";
 
-        cin >> pilih;
-        cin.ignore(1000, '\n');
+        pilih = inputAngka("Pilih : ");
 
         if (pilih == 1) {
             menuTambahService(L);
@@ -1104,7 +1098,6 @@ void menuService(ListPelanggan &L) {
     } while (pilih != 0);
 }
 
-// PROGRAM UTAMA
 int main() {
 
     BSTProduk T;
@@ -1127,10 +1120,7 @@ int main() {
         cout << "4. Kelola Service\n";
         cout << "0. Keluar\n";
 
-        cout << "Pilih menu : ";
-
-        cin >> pilih;
-        cin.ignore(1000, '\n');
+        pilih = inputAngka("Pilih menu : ");
 
         if (pilih == 1) {
             menuProduk(T);
@@ -1150,7 +1140,6 @@ int main() {
 
     } while (pilih != 0);
 
-    // MEMBERSIHKAN MEMORI
     while (L.first != NULL) {
 
         adrPelanggan p = L.first;
