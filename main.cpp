@@ -114,6 +114,26 @@ void isiDataPembelian(ListPelanggan &L, BSTProduk &T) {
     }
 }
 
+bool namaProdukSudahAda(BSTProduk T, const string &nama) {
+    string namaDicari = normalisasiKode(nama);
+
+    for (int i = 0; i <= 999; i++) {
+        string kode = "P";
+        kode += char('0' + (i / 100));
+        kode += char('0' + ((i / 10) % 10));
+        kode += char('0' + (i % 10));
+
+        adrProduk p = searchProduk(T, kode);
+
+        if (p != NULL &&
+            normalisasiKode(p->info.nama) == namaDicari) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 void menuTambahProduk(BSTProduk &T) {
     infotypeProduk x;
     bool ok;
@@ -121,6 +141,7 @@ void menuTambahProduk(BSTProduk &T) {
     bool kodeTersedia = false;
 
     cout << "\n=== TAMBAH PRODUK ===\n";
+
     do {
         cout << "Kode produk  : ";
         getline(cin, x.kode);
@@ -172,6 +193,9 @@ void menuTambahProduk(BSTProduk &T) {
 
         if (!valid || !adaHuruf) {
             cout << "Format nama produk salah! Contoh nama produk: Keyboard Mechanical\n";
+            valid = false;
+        } else if (namaProdukSudahAda(T, x.nama)) {
+            cout << "Nama produk sudah digunakan! Contoh nama produk lain: Webcam\n";
             valid = false;
         }
 
@@ -488,7 +512,6 @@ void menuTambahPelanggan(ListPelanggan &L, BSTProduk &T) {
         catatPembelian(p, T);
 
     } else {
-
         do {
             cout << "Nama pelanggan: ";
             getline(cin, x.nama);
@@ -1081,6 +1104,7 @@ void menuService(ListPelanggan &L) {
     } while (pilih != 0);
 }
 
+// PROGRAM UTAMA
 int main() {
 
     BSTProduk T;
@@ -1126,6 +1150,7 @@ int main() {
 
     } while (pilih != 0);
 
+    // MEMBERSIHKAN MEMORI
     while (L.first != NULL) {
 
         adrPelanggan p = L.first;
