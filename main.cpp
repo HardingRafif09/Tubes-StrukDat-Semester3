@@ -117,43 +117,101 @@ void isiDataPembelian(ListPelanggan &L, BSTProduk &T) {
 void menuTambahProduk(BSTProduk &T) {
     infotypeProduk x;
     bool ok;
+    bool valid;
 
     cout << "\n=== TAMBAH PRODUK ===\n";
 
+    // Input kode produk
     do {
         cout << "Kode produk  : ";
         getline(cin, x.kode);
 
-        if (x.kode.empty() || x.kode == "0") {
-            cout << "Kode produk tidak boleh kosong atau 0!\n";
+        x.kode = normalisasiKode(x.kode);
+
+        valid = (x.kode.length() == 4 &&
+                 x.kode[0] == 'P' &&
+                 isdigit((unsigned char)x.kode[1]) &&
+                 isdigit((unsigned char)x.kode[2]) &&
+                 isdigit((unsigned char)x.kode[3]));
+
+        if (!valid) {
+            cout << "Format kode produk salah! Contoh kode produk: P001\n";
         }
 
-    } while (x.kode.empty() || x.kode == "0");
+    } while (!valid);
 
-    x.kode = normalisasiKode(x.kode);
-
+    // Input nama produk
     do {
         cout << "Nama produk  : ";
         getline(cin, x.nama);
 
-        if (x.nama.empty() || x.nama == "0") {
-            cout << "Nama produk tidak boleh kosong atau 0!\n";
+        size_t awal = x.nama.find_first_not_of(" \t");
+
+        if (awal == string::npos) {
+            x.nama = "";
+        } else {
+            size_t akhir = x.nama.find_last_not_of(" \t");
+            x.nama = x.nama.substr(awal, akhir - awal + 1);
         }
 
-    } while (x.nama.empty() || x.nama == "0");
+        valid = !x.nama.empty();
+        bool adaHuruf = false;
 
+        for (int i = 0; i < (int)x.nama.length(); i++) {
+            unsigned char c = (unsigned char)x.nama[i];
+
+            if (isalpha(c)) {
+                adaHuruf = true;
+            } else if (!isdigit(c) && c != ' ' &&
+                       c != '-' && c != '\'') {
+                valid = false;
+            }
+        }
+
+        if (!valid || !adaHuruf) {
+            cout << "Format nama produk salah! Contoh nama produk: Keyboard Mechanical\n";
+            valid = false;
+        }
+
+    } while (!valid);
+
+    // Input jenis produk
     do {
         cout << "Jenis produk : ";
         getline(cin, x.jenis);
 
-        if (x.jenis.empty() || x.jenis == "0") {
-            cout << "Jenis produk tidak boleh kosong atau 0!\n";
+        size_t awal = x.jenis.find_first_not_of(" \t");
+
+        if (awal == string::npos) {
+            x.jenis = "";
+        } else {
+            size_t akhir = x.jenis.find_last_not_of(" \t");
+            x.jenis = x.jenis.substr(awal, akhir - awal + 1);
         }
 
-    } while (x.jenis.empty() || x.jenis == "0");
+        valid = !x.jenis.empty();
+        bool adaHuruf = false;
+
+        for (int i = 0; i < (int)x.jenis.length(); i++) {
+            unsigned char c = (unsigned char)x.jenis[i];
+
+            if (isalpha(c)) {
+                adaHuruf = true;
+            } else if (c != ' ' && c != '-') {
+                valid = false;
+            }
+        }
+
+        if (!valid || !adaHuruf) {
+            cout << "Format jenis produk salah! Contoh jenis produk: Aksesoris\n";
+            valid = false;
+        }
+
+    } while (!valid);
 
     x.transaksi = 0;
 
+    // Input harga (boleh 0)
     while (true) {
         cout << "Harga        : ";
 
@@ -170,6 +228,7 @@ void menuTambahProduk(BSTProduk &T) {
         }
     }
 
+    // Input stok (boleh 0)
     while (true) {
         cout << "Stok         : ";
 
@@ -187,6 +246,7 @@ void menuTambahProduk(BSTProduk &T) {
     }
 
     cin.ignore(1000, '\n');
+
     insertProduk(T, x, ok);
 
     if (ok) {
