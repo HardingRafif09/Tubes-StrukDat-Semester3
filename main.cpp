@@ -118,10 +118,9 @@ void menuTambahProduk(BSTProduk &T) {
     infotypeProduk x;
     bool ok;
     bool valid;
+    bool kodeTersedia = false;
 
     cout << "\n=== TAMBAH PRODUK ===\n";
-
-    // Input kode produk
     do {
         cout << "Kode produk  : ";
         getline(cin, x.kode);
@@ -136,11 +135,14 @@ void menuTambahProduk(BSTProduk &T) {
 
         if (!valid) {
             cout << "Format kode produk salah! Contoh kode produk: P001\n";
+        } else if (searchProduk(T, x.kode) != NULL) {
+            cout << "Kode produk sudah digunakan! Contoh kode produk lain: P006\n";
+        } else {
+            kodeTersedia = true;
         }
 
-    } while (!valid);
+    } while (!kodeTersedia);
 
-    // Input nama produk
     do {
         cout << "Nama produk  : ";
         getline(cin, x.nama);
@@ -175,7 +177,6 @@ void menuTambahProduk(BSTProduk &T) {
 
     } while (!valid);
 
-    // Input jenis produk
     do {
         cout << "Jenis produk : ";
         getline(cin, x.jenis);
@@ -211,7 +212,6 @@ void menuTambahProduk(BSTProduk &T) {
 
     x.transaksi = 0;
 
-    // Input harga (boleh 0)
     while (true) {
         cout << "Harga        : ";
 
@@ -228,7 +228,6 @@ void menuTambahProduk(BSTProduk &T) {
         }
     }
 
-    // Input stok (boleh 0)
     while (true) {
         cout << "Stok         : ";
 
@@ -252,7 +251,7 @@ void menuTambahProduk(BSTProduk &T) {
     if (ok) {
         cout << "Produk berhasil ditambahkan.\n";
     } else {
-        cout << "Kode produk sudah digunakan.\n";
+        cout << "Produk gagal ditambahkan.\n";
     }
 }
 
